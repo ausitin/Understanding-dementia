@@ -23,7 +23,19 @@
 .comic-panel[aria-expanded="true"] .reveal-copy{display:block}
 .comic-hint{font-size:.8rem;font-weight:800;color:var(--blue);margin-top:10px}
 @media(max-width:700px){.comic-strip{grid-template-columns:1fr}.comic-panel{min-height:0}.scene{height:90px}}
-\n</style>
+\n
+/* Story-led comic dialogue */
+.comic-strip{align-items:stretch}
+.comic-panel{padding:13px;min-height:320px}
+.comic-panel .scene{height:88px;margin:8px 0 10px}
+.story-caption{font-size:.8rem;color:var(--muted);font-style:italic;margin:0 0 9px}
+.speech{position:relative;background:#fff;border:1.5px solid #9aabb2;border-radius:13px;padding:10px 12px;margin:8px 0;font-size:.9rem;line-height:1.45;color:var(--ink)}
+.speech strong{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-bottom:3px}
+.speech.reply{background:#edf5f5;margin-left:12px}
+.story-note{font-size:.82rem!important;color:var(--muted)!important;border-top:1px dashed #b7c6cb;padding-top:9px;margin-top:10px!important}
+.comic-hint{margin-top:10px}
+@media(max-width:700px){.comic-panel{min-height:0}}
+</style>
 </head>
 <body>
 <header><nav aria-label="Main navigation"><a class="brand" href="#">Understanding Dementia</a><ul><li><a href="#about">About</a></li><li><a href="#conditions">Conditions</a></li><li><a href="#support">Support</a></li></ul></nav></header>
@@ -49,7 +61,18 @@ const conditions=[
 ];
 const cards=document.getElementById('cards'),search=document.getElementById('search'),detail=document.getElementById('detail'),empty=document.getElementById('empty');
 function render(){const q=search.value.toLowerCase().trim();const matches=conditions.filter(c=>(c.name+' '+c.type+' '+c.summary+' '+c.path).toLowerCase().includes(q));cards.innerHTML=matches.map(c=>'<article class="condition"><div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><button type="button" data-name="'+c.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">Learn more</button></article>').join('');empty.hidden=matches.length>0;cards.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.name)));}
-function show(name){const c=conditions.find(x=>x.name===name);if(!c)return;const panels=[{title:'Inside the brain',caption:'A closer look at the condition',body:c.path,icon:'🧠',hint:'The brain changes'},{title:'Everyday life',caption:'What someone might notice',body:c.symptoms.join(' · '),icon:'💬',hint:'Possible experiences'},{title:'Understanding and support',caption:'Every person is different',body:c.note+' Offer patience, listen, and include the person in choices.',icon:'🌱',hint:'Respond with care'}];detail.innerHTML='<div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><div class="comic-wrap"><h4>Explore the story: a 3-panel comic</h4><p class="comic-intro">Select each panel to reveal more. These are educational illustrations of common experiences, not a prediction of any one person’s story.</p><div class="comic-strip">'+panels.map((p,i)=>'<button type="button" class="comic-panel" aria-expanded="false"><span class="panel-number">Panel '+(i+1)+'</span><div class="scene" aria-hidden="true"><span class="person">'+(i===2?'🧑‍🤝‍🧑':'🧑')+'</span><span class="symbol">'+p.icon+'</span></div><h4>'+p.title+'</h4><p>'+p.caption+'</p><span class="reveal-copy">'+p.body+'</span><div class="comic-hint">Tap to reveal +</div></button>').join('')+'</div></div><h4>Quick reference</h4><ul>'+c.symptoms.map(s=>'<li>'+s+'</li>').join('')+'</ul>';detail.querySelectorAll('.comic-panel').forEach(b=>b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));b.querySelector('.comic-hint').textContent=open?'Tap to reveal +':'Tap to close −';}));detail.classList.add('show');detail.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function show(name){
+ const c=conditions.find(x=>x.name===name);if(!c)return;
+ const first=c.symptoms[0],second=c.symptoms[1]||'changes in everyday thinking';
+ const panels=[
+  {title:'A question comes up',scene:'🏡',caption:'At home, a family member notices something has changed.',speaker:'Grandparent',line:'“I’ve noticed some things feel harder lately. Can you help me understand?”',reply:'Family member',answer:'“Of course. We can learn about it together, and you can tell me what you need.”',note:'The condition is linked to changes in the brain: '+c.path},
+  {title:'An everyday moment',scene:'💬',caption:'A small moment helps the family understand what support might help.',speaker:'Grandparent',line:'“Sometimes I’m finding '+first.toLowerCase()+'. It can be frustrating.”',reply:'Family member',answer:'“Thanks for telling me. We don’t have to rush. What would make this easier right now?”',note:'Other possible experiences can include '+second.toLowerCase()+'. Symptoms differ from person to person.'},
+  {title:'Listening and adapting',scene:'🤝',caption:'They make a plan together, while keeping the person involved.',speaker:'Family member',line:'“Would you like me to explain one step at a time, or would you rather take a short break?”',reply:'Grandparent',answer:'“One step at a time would help. And please keep asking me what I think.”',note:c.note+' The goal is to respect the person’s choices and dignity.'}
+ ];
+ detail.innerHTML='<div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><div class="comic-wrap"><h4>A little story about understanding '+c.name+'</h4><p class="comic-intro">Meet a fictional grandparent and family member. Tap each panel to read their conversation and the science behind the moment. This is one imagined example; real experiences vary.</p><div class="comic-strip">'+panels.map((p,i)=>'<button type="button" class="comic-panel" aria-expanded="false"><span class="panel-number">Scene '+(i+1)+' of 3</span><div class="scene" aria-hidden="true"><span class="person">'+(i===2?'🧑‍🤝‍🧑':'🧓')+'</span><span class="symbol">'+p.scene+'</span></div><h4>'+p.title+'</h4><p class="story-caption">'+p.caption+'</p><span class="reveal-copy"><span class="speech"><strong>'+p.speaker+'</strong>'+p.line+'</span><span class="speech reply"><strong>'+p.reply+'</strong>'+p.answer+'</span><span class="story-note">'+p.note+'</span></span><div class="comic-hint">Read the conversation +</div></button>').join('')+'</div></div><h4>Possible signs and symptoms</h4><ul>'+c.symptoms.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+ detail.querySelectorAll('.comic-panel').forEach(b=>b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));b.querySelector('.comic-hint').textContent=open?'Read the conversation +':'Close conversation −';}));
+ detail.classList.add('show');detail.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 search.addEventListener('input',render);render();
 </script>
 </body></html>
