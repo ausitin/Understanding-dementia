@@ -76,6 +76,30 @@ nav a{color:#303c7c}
 .comic-hint{display:inline-block;background:#26304b;color:#fff;padding:5px 10px;border-radius:20px}
 @media(max-width:700px){.comic-wrap{padding:12px}.comic-panel{min-height:0}.scene.art-scene{height:135px}}
 
+
+/* Layout fixes and simplified interactive learning sections */
+.comic-panel{display:flex;flex-direction:column;align-items:stretch;overflow:hidden;min-width:0}
+.comic-panel .reveal-copy{display:none;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.comic-panel[aria-expanded="true"] .reveal-copy{display:block}
+.comic-panel .speech{display:block;width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.5}
+.comic-panel .story-note{display:block;width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.comic-panel .comic-hint{align-self:flex-start;margin-top:auto}
+.brain-comic{background:linear-gradient(135deg,#e7f6ff,#f5eaff);padding:18px;border:3px solid #26304b;border-radius:18px;box-shadow:5px 5px 0 #26304b}
+.brain-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.brain-panel{min-width:0;background:white;border:3px solid #26304b;border-radius:13px;padding:12px;box-shadow:4px 4px 0 #26304b}
+.brain-panel:nth-child(2){background:#fff2f5}.brain-panel:nth-child(3){background:#f0f9df}
+.brain-panel .brain-art{height:120px;background:#d9f2ff;border:2px solid #26304b;border-radius:9px;margin:9px 0;display:grid;place-items:center;font-size:3rem}
+.brain-panel p{font-size:.9rem;margin:6px 0}
+.brain-panel .speech{font-size:.88rem;margin:8px 0}
+.symptom-overview{margin-top:25px}
+.symptom-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.symptom-item{background:#fff;border:2px solid #c9c9e8;border-radius:12px;padding:0;overflow:hidden}
+.symptom-item button{width:100%;text-align:left;border:0;background:#f0efff;color:#26304b;font:inherit;font-weight:750;padding:14px;cursor:pointer}
+.symptom-item button:focus-visible{outline:3px solid #7258bf;outline-offset:-3px}
+.symptom-explain{display:none;padding:12px 14px;color:#44506a;font-size:.9rem}
+.symptom-item.open .symptom-explain{display:block}
+@media(max-width:700px){.brain-strip{grid-template-columns:1fr}.brain-panel .brain-art{height:100px}.brain-comic{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -114,12 +138,12 @@ function show(name){
  const c=conditions.find(x=>x.name===name);if(!c)return;
  const first=c.symptoms[0],second=c.symptoms[1]||'changes in everyday thinking';
  const panels=[
-  {title:'A visit with Grandpa',scene:'🏡',caption:'Mia visits Grandpa Leo, who is having a tricky day.',speaker:'Grandpa Leo',line:'“Mia, I’m a little mixed up today. I can’t quite remember what we were going to do.”',reply:'Mia',answer:'“That’s okay, Grandpa. We can take our time. Would you like to look at our photo album together?”',note:'In '+c.name+', changes in the brain can affect '+first.toLowerCase()+'. The exact experience is different for each person.'},
-  {title:'Something feels different',scene:'💬',caption:'Mia learns that some everyday things may need extra patience.',speaker:'Grandpa Leo',line:'“Sometimes '+first.toLowerCase()+' is harder than it used to be. It makes me feel unsure.”',reply:'Mia',answer:'“Thanks for telling me. You’re still my Grandpa, and I love hearing your stories. We can do this together.”',note:'A person might also experience '+second.toLowerCase()+'. These are possible symptoms, not things every person will have.'},
-  {title:'A team together',scene:'🤝',caption:'They find a way to enjoy their afternoon side by side.',speaker:'Mia',line:'“How about we make a little plan? You can choose the music, and I’ll help with the next step.”',reply:'Grandpa Leo',answer:'“I like that idea! And I still get to choose the songs.”',note:'Support means listening, offering choices, and respecting the person. '+c.note}
+  {title:'Meet the brain cells',art:'🧠',line:'“We’re the brain cells! We send messages that help people remember, think, move, and communicate.”',note:'The brain is made of many connected cells that work together.'},
+  {title:'Something changes',art:'🔬',line:'“With '+c.name+', changes in the brain can affect how some of our messages work.”',note:c.path},
+  {title:'The message gets harder',art:'💡',line:'“When brain areas or their connections are affected, some everyday skills can become harder.”',note:'Different conditions affect the brain in different ways. This is a simple learning illustration, not a picture of every person’s brain.'}
  ];
- detail.innerHTML='<div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><div class="comic-wrap"><h4>A little story about understanding '+c.name+'</h4><p class="comic-intro">Meet a fictional grandparent and family member. Tap each panel to read their conversation and the science behind the moment. This is one imagined example; real experiences vary.</p><div class="comic-strip">'+panels.map((p,i)=>'<button type="button" class="comic-panel" aria-expanded="false"><span class="panel-number">Scene '+(i+1)+' of 3</span><div class="scene art-scene" aria-hidden="true">'+comicArt(i)+'</div><h4>'+p.title+'</h4><p class="story-caption">'+p.caption+'</p><span class="reveal-copy"><span class="speech"><strong>'+p.speaker+'</strong>'+p.line+'</span><span class="speech reply"><strong>'+p.reply+'</strong>'+p.answer+'</span><span class="story-note">'+p.note+'</span></span><div class="comic-hint">Read the conversation +</div></button>').join('')+'</div></div><h4>Possible signs and symptoms</h4><ul>'+c.symptoms.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
- detail.querySelectorAll('.comic-panel').forEach(b=>b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));b.querySelector('.comic-hint').textContent=open?'Read the conversation +':'Close conversation −';}));
+ detail.innerHTML='<div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><section class="brain-comic"><h4>Inside the brain: a mini comic</h4><p class="comic-intro">Meet the Brain Cell Crew! Tap a panel to reveal what the characters are explaining.</p><div class="brain-strip">'+panels.map((p,i)=>'<article class="brain-panel"><span class="panel-number">Panel '+(i+1)+'</span><div class="brain-art" aria-hidden="true">'+p.art+'</div><h4>'+p.title+'</h4><button type="button" class="symptom-toggle brain-toggle" aria-expanded="false">Hear the Brain Cell Crew +</button><div class="symptom-explain"><div class="speech"><strong>Brain Cell Crew</strong>'+p.line+'</div><p>'+p.note+'</p></div></article>').join('')+'</div></section><section class="symptom-overview"><h4>Clinical symptoms: an overview</h4><p class="muted">These are possible symptoms associated with this condition. Select each one for a short explanation. Not everyone experiences all of them.</p><div class="symptom-list">'+c.symptoms.map((sym,i)=>'<article class="symptom-item"><button type="button" aria-expanded="false">'+sym+' <span aria-hidden="true">＋</span></button><div class="symptom-explain">This is one possible change linked with '+c.name+'. How it appears and how much it affects daily life can vary from person to person.</div></article>').join('')+'</div><p class="story-note">'+c.note+'</p></section>';
+ detail.querySelectorAll('.symptom-item button,.brain-toggle').forEach(b=>b.addEventListener('click',()=>{const item=b.closest('.symptom-item')||b.closest('.brain-panel');const open=item.classList.toggle('open');b.setAttribute('aria-expanded',String(open));if(b.classList.contains('brain-toggle'))b.textContent=open?'Hide explanation −':'Hear the Brain Cell Crew +';else b.querySelector('span').textContent=open?'−':'＋';}));
  detail.classList.add('show');detail.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 search.addEventListener('input',render);render();
