@@ -35,6 +35,47 @@
 .story-note{font-size:.82rem!important;color:var(--muted)!important;border-top:1px dashed #b7c6cb;padding-top:9px;margin-top:10px!important}
 .comic-hint{margin-top:10px}
 @media(max-width:700px){.comic-panel{min-height:0}}
+
+/* Bright, kid-friendly comic-book redesign */
+:root{--ink:#26304b;--muted:#526078;--blue:#4257b2;--pale:#edf0ff;--line:#d9dcf2;--cream:#fffaf0}
+body{background:#fffaf2;color:var(--ink)}
+header{background:#fff;border-bottom:3px solid #27304b}
+.brand{color:#303c7c}
+nav a{color:#303c7c}
+.hero{position:relative;isolation:isolate;background:radial-gradient(circle at 88% 18%,#ffe16b 0 8%,transparent 8.3%),radial-gradient(circle at 78% 75%,#ff9fbd 0 7%,transparent 7.3%),linear-gradient(135deg,#dff7ff,#f0e5ff 55%,#fff0c6);max-width:none;padding:78px max(24px,calc((100% - 1100px)/2)) 86px;border-bottom:5px solid #26304b}
+.hero:after{content:"✦  POW!  ✦";position:absolute;right:8%;top:22%;transform:rotate(9deg);background:#ffdc59;border:3px solid #26304b;border-radius:48% 52% 45% 55%;padding:18px 22px;font-weight:1000;font-size:1.1rem;box-shadow:5px 5px 0 #26304b;z-index:-1}
+.hero h1{color:#26304b;text-shadow:2px 2px 0 #fff}
+.eyebrow{color:#6344a5}
+.button{background:#ff6d83;color:#26304b;border:2px solid #26304b;border-radius:999px;box-shadow:4px 4px 0 #26304b}
+.wrap{padding-top:64px;padding-bottom:64px}
+.intro{background:linear-gradient(135deg,#fff,#f5edff);border:2px solid #d7c8ff;box-shadow:5px 5px 0 #d7c8ff}
+.notice{background:#fff1bd;border-left-color:#ff9b38}
+.condition{border:2px solid #d9d5ef;box-shadow:0 4px 0 #e5defb;transition:transform .18s,box-shadow .18s}
+.condition:hover{transform:translateY(-4px);box-shadow:0 8px 0 #e5defb}
+.condition button{background:#dff7ef;border:2px solid #26304b}
+.info-card{background:#e6f7ff;border:2px solid #b8e8f6}
+.info-card:nth-child(2){background:#fff0f4;border-color:#ffd1df}
+.info-card:nth-child(3){background:#f2edff;border-color:#d9ceff}
+.info-card:nth-child(4){background:#fff5d8;border-color:#f5df9b}
+.footer{background:#303c7c;border-top:5px solid #ffcf52}
+.detail{border:3px solid #303c7c;background:#fffdf9;box-shadow:7px 7px 0 #e7defb}
+.comic-wrap{background:linear-gradient(135deg,#fff2c8,#f2eaff 55%,#e1f8ff);padding:20px;border:3px solid #26304b;border-radius:18px;box-shadow:6px 6px 0 #26304b}
+.comic-strip{gap:15px}
+.comic-panel{background:#fff;border:3px solid #26304b;border-radius:13px;box-shadow:5px 5px 0 #26304b;min-height:350px}
+.comic-panel:nth-child(1){background:#fff8d9}
+.comic-panel:nth-child(2){background:#ffeaf1}
+.comic-panel:nth-child(3){background:#e8f8ef}
+.comic-panel:hover,.comic-panel:focus-visible{box-shadow:7px 8px 0 #26304b}
+.panel-number{display:inline-block;background:#26304b;color:white;padding:4px 9px;border-radius:20px}
+.scene.art-scene{height:145px;border:2px solid #26304b;background:#bfeeff;padding:0;display:block}
+.scene.art-scene svg{display:block;width:100%;height:100%}
+.speech{border:2px solid #26304b;border-radius:18px;box-shadow:2px 2px 0 #26304b;background:#fff}
+.speech.reply{background:#fff;margin-left:9px}
+.speech strong{color:#6542a7}
+.story-note{background:#fff4bf;border:0!important;border-radius:9px;padding:9px!important;color:#35405c!important}
+.comic-hint{display:inline-block;background:#26304b;color:#fff;padding:5px 10px;border-radius:20px}
+@media(max-width:700px){.comic-wrap{padding:12px}.comic-panel{min-height:0}.scene.art-scene{height:135px}}
+
 </style>
 </head>
 <body>
@@ -61,15 +102,23 @@ const conditions=[
 ];
 const cards=document.getElementById('cards'),search=document.getElementById('search'),detail=document.getElementById('detail'),empty=document.getElementById('empty');
 function render(){const q=search.value.toLowerCase().trim();const matches=conditions.filter(c=>(c.name+' '+c.type+' '+c.summary+' '+c.path).toLowerCase().includes(q));cards.innerHTML=matches.map(c=>'<article class="condition"><div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><button type="button" data-name="'+c.name.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">Learn more</button></article>').join('');empty.hidden=matches.length>0;cards.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.name)));}
+function comicArt(i){
+ const skies=['#aee7ff','#ffc6d8','#c8f4d8'], ground=['#7bd6a4','#f5a9bf','#8ed8bd'];
+ const sceneExtra=[ '<circle cx="255" cy="24" r="15" fill="#ffd34f"/><rect x="12" y="82" width="276" height="60" rx="8" fill="#fff2cf"/><rect x="22" y="49" width="55" height="51" rx="5" fill="#ff9e71"/><path d="M16 52 L49 25 L83 52" fill="#e96b78" stroke="#26304b" stroke-width="3"/><rect x="43" y="68" width="17" height="32" fill="#fff"/>',
+ '<circle cx="250" cy="25" r="14" fill="#ffe16b"/><path d="M0 105 Q65 78 130 105 T300 105 V150 H0Z" fill="#f7b0c6"/><rect x="204" y="55" width="65" height="48" rx="8" fill="#fff" stroke="#26304b" stroke-width="3"/><path d="M216 70h40M216 82h28" stroke="#8d72c7" stroke-width="4" stroke-linecap="round"/>',
+ '<circle cx="255" cy="24" r="15" fill="#ffd34f"/><path d="M0 104 Q70 75 150 104 T300 104 V150 H0Z" fill="#8bd8a8"/><rect x="203" y="67" width="62" height="42" rx="7" fill="#a47be2" stroke="#26304b" stroke-width="3"/><path d="M211 67v-9h46v9" stroke="#26304b" stroke-width="3" fill="none"/>'];
+ const people = (x,shirt,hair,arm)=>'<circle cx="'+x+'" cy="55" r="19" fill="#f1bd91" stroke="#26304b" stroke-width="3"/><path d="M'+(x-18)+' 51q0-23 19-23q18 0 19 23q-9-10-19-8q-12-1-19 8" fill="'+hair+'" stroke="#26304b" stroke-width="2"/><path d="M'+(x-25)+' 139v-43q0-17 25-17q25 0 25 17v43" fill="'+shirt+'" stroke="#26304b" stroke-width="3"/><path d="M'+(x-20)+' 98l'+arm+' 20" stroke="#f1bd91" stroke-width="10" stroke-linecap="round"/><circle cx="'+(x-6)+'" cy="57" r="2.5" fill="#26304b"/><circle cx="'+(x+7)+'" cy="57" r="2.5" fill="#26304b"/><path d="M'+(x-5)+' 67q6 5 12 0" fill="none" stroke="#9c4e52" stroke-width="2" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 300 150" role="img" aria-label="Colourful cartoon scene with Mia and Grandpa Leo"><rect width="300" height="150" rx="8" fill="'+skies[i]+'"/>'+sceneExtra[i]+people(104,'#7b73db','#f0f0e8',20)+people(194,'#ff8d62','#654b3c',-20)+'<path d="M127 83q22-15 44 0" stroke="#26304b" stroke-width="3" fill="none" stroke-linecap="round"/><text x="104" y="130" text-anchor="middle" font-size="10" font-weight="bold" fill="#26304b">MIA</text><text x="194" y="130" text-anchor="middle" font-size="10" font-weight="bold" fill="#26304b">GRANDPA</text></svg>';
+}
 function show(name){
  const c=conditions.find(x=>x.name===name);if(!c)return;
  const first=c.symptoms[0],second=c.symptoms[1]||'changes in everyday thinking';
  const panels=[
-  {title:'A question comes up',scene:'🏡',caption:'At home, a family member notices something has changed.',speaker:'Grandparent',line:'“I’ve noticed some things feel harder lately. Can you help me understand?”',reply:'Family member',answer:'“Of course. We can learn about it together, and you can tell me what you need.”',note:'The condition is linked to changes in the brain: '+c.path},
-  {title:'An everyday moment',scene:'💬',caption:'A small moment helps the family understand what support might help.',speaker:'Grandparent',line:'“Sometimes I’m finding '+first.toLowerCase()+'. It can be frustrating.”',reply:'Family member',answer:'“Thanks for telling me. We don’t have to rush. What would make this easier right now?”',note:'Other possible experiences can include '+second.toLowerCase()+'. Symptoms differ from person to person.'},
-  {title:'Listening and adapting',scene:'🤝',caption:'They make a plan together, while keeping the person involved.',speaker:'Family member',line:'“Would you like me to explain one step at a time, or would you rather take a short break?”',reply:'Grandparent',answer:'“One step at a time would help. And please keep asking me what I think.”',note:c.note+' The goal is to respect the person’s choices and dignity.'}
+  {title:'A visit with Grandpa',scene:'🏡',caption:'Mia visits Grandpa Leo, who is having a tricky day.',speaker:'Grandpa Leo',line:'“Mia, I’m a little mixed up today. I can’t quite remember what we were going to do.”',reply:'Mia',answer:'“That’s okay, Grandpa. We can take our time. Would you like to look at our photo album together?”',note:'In '+c.name+', changes in the brain can affect '+first.toLowerCase()+'. The exact experience is different for each person.'},
+  {title:'Something feels different',scene:'💬',caption:'Mia learns that some everyday things may need extra patience.',speaker:'Grandpa Leo',line:'“Sometimes '+first.toLowerCase()+' is harder than it used to be. It makes me feel unsure.”',reply:'Mia',answer:'“Thanks for telling me. You’re still my Grandpa, and I love hearing your stories. We can do this together.”',note:'A person might also experience '+second.toLowerCase()+'. These are possible symptoms, not things every person will have.'},
+  {title:'A team together',scene:'🤝',caption:'They find a way to enjoy their afternoon side by side.',speaker:'Mia',line:'“How about we make a little plan? You can choose the music, and I’ll help with the next step.”',reply:'Grandpa Leo',answer:'“I like that idea! And I still get to choose the songs.”',note:'Support means listening, offering choices, and respecting the person. '+c.note}
  ];
- detail.innerHTML='<div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><div class="comic-wrap"><h4>A little story about understanding '+c.name+'</h4><p class="comic-intro">Meet a fictional grandparent and family member. Tap each panel to read their conversation and the science behind the moment. This is one imagined example; real experiences vary.</p><div class="comic-strip">'+panels.map((p,i)=>'<button type="button" class="comic-panel" aria-expanded="false"><span class="panel-number">Scene '+(i+1)+' of 3</span><div class="scene" aria-hidden="true"><span class="person">'+(i===2?'🧑‍🤝‍🧑':'🧓')+'</span><span class="symbol">'+p.scene+'</span></div><h4>'+p.title+'</h4><p class="story-caption">'+p.caption+'</p><span class="reveal-copy"><span class="speech"><strong>'+p.speaker+'</strong>'+p.line+'</span><span class="speech reply"><strong>'+p.reply+'</strong>'+p.answer+'</span><span class="story-note">'+p.note+'</span></span><div class="comic-hint">Read the conversation +</div></button>').join('')+'</div></div><h4>Possible signs and symptoms</h4><ul>'+c.symptoms.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+ detail.innerHTML='<div class="tag">'+c.type+'</div><h3>'+c.name+'</h3><p>'+c.summary+'</p><div class="comic-wrap"><h4>A little story about understanding '+c.name+'</h4><p class="comic-intro">Meet a fictional grandparent and family member. Tap each panel to read their conversation and the science behind the moment. This is one imagined example; real experiences vary.</p><div class="comic-strip">'+panels.map((p,i)=>'<button type="button" class="comic-panel" aria-expanded="false"><span class="panel-number">Scene '+(i+1)+' of 3</span><div class="scene art-scene" aria-hidden="true">'+comicArt(i)+'</div><h4>'+p.title+'</h4><p class="story-caption">'+p.caption+'</p><span class="reveal-copy"><span class="speech"><strong>'+p.speaker+'</strong>'+p.line+'</span><span class="speech reply"><strong>'+p.reply+'</strong>'+p.answer+'</span><span class="story-note">'+p.note+'</span></span><div class="comic-hint">Read the conversation +</div></button>').join('')+'</div></div><h4>Possible signs and symptoms</h4><ul>'+c.symptoms.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
  detail.querySelectorAll('.comic-panel').forEach(b=>b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));b.querySelector('.comic-hint').textContent=open?'Read the conversation +':'Close conversation −';}));
  detail.classList.add('show');detail.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
